@@ -1,0 +1,36 @@
+name: Build Vorion
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify source files
+        run: |
+          if (!(Test-Path "CMakeLists.txt")) {
+            throw "CMakeLists.txt is missing!"
+          }
+          if (!(Test-Path "src/main.cpp")) {
+            throw "src/main.cpp is missing!"
+          }
+
+      - name: Configure CMake
+        run: cmake -S . -B build -A x64
+
+      - name: Compile Vorion
+        run: cmake --build build --config Release
+
+      - name: Upload Vorion EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: Vorion-26.65
+          path: build/Release/Vorion.exe
